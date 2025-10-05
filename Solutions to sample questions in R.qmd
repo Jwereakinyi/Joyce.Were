@@ -1,0 +1,227 @@
+---
+title: "Solutions to sample questions in R"
+author: "Joyce Were"
+format: html
+editor: visual
+---
+
+# Section 1
+
+Import the dataset named XXX. Select one numerical and one categorical variable in the data set and generate a box-and-whisker plot.
+
+```{r}
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(ggthemes)
+library(ggstatsplot)
+```
+
+```{r}
+setwd("C:/Users/jwere/OneDrive - Kenya Medical Research Institute/Desktop/Comp1")
+
+dfr <- readr::read_csv("XXX.csv")
+str(dfr)
+```
+
+```{r}
+#Generating a box-whisker plot of HB and Obesity
+dfr %>% ggplot2::ggplot( 
+  aes(
+    x = Obesity, 
+    fill = Obesity,
+    y = HB
+    )
+  ) +
+  geom_boxplot() +
+      labs(
+    title = "Distribution of Blood Pressure values",
+    subtitle = "Grouped by Obesity Status"
+  ) +
+  ggthemes::theme_economist()
+```
+
+# Section 2
+
+Select two numerical variables and a categorical variable and create a scatter plot (grouped by the levels of the categorical variable).
+
+```{r}
+#Generating a scatter plot of dBP vs HB grouped by Diabetes
+dfr %>% ggplot2::ggplot( 
+  aes(
+    x = HB, 
+    y = dBP,
+  )
+) +
+  geom_point(
+    aes(
+      color = Diabetes,
+    shape = Diabetes
+  ),
+size = 3,
+) +
+  labs(
+    title = "Diastolic Blood Pressure vs Haemoglobin levels",
+    subtitle = "Grouped by diabetes status"
+   ) +
+  ggthemes::theme_economist()
+```
+
+# Section 3
+
+Create a mosaic plot of the variables $Ventilation$ and $Obesity$.
+
+```{r}
+# Base R mosaic plot 
+(tabe1 <- table(dfr$Ventilation, dfr$Obesity))
+
+mosaicplot(tabe1,
+           col = c("#810f7c", "#8c96c6", "#8856a7","#9ebcda"),
+           main = "Mosaic Plot of Ventilation vs Obesity",
+           xlab = "Ventilation",    # bottom label
+           ylab = "Obesity",        # left label
+           las  = 1,                       # horizontal labels
+           border = "gray30")
+
+```
+
+```{r}
+# Using vcd package for enhanced mosaic plots
+# install.packages("vcd") 
+library(vcd)
+library(grid)  
+
+mosaic(~ Ventilation + Obesity, data = dfr,
+       shade  = TRUE,
+       labeling = labeling_values,   # show counts inside boxes
+       gp = gpar(fill = c("#810f7c", "#8c96c6", "#8856a7","#9ebcda"),
+                  col  = "white"),   # white borders
+       main = "Mosaic Plot of Ventilation vs Obesity")
+
+```
+
+# Section 4 
+## Matrices
+
+```{r}
+(A<-matrix(c(2, 5, 1, 2, 7, 3), ncol=3, byrow=FALSE))
+(x<-matrix(c(1, -1, 1), ncol=1))
+(y<-matrix(c(8,10), ncol=1))
+```
+
+**a) Using matrix multiplication, find the vector $Ax$ **and determine whether it is equal to the vector $y$ .**
+
+```{r}
+(Ax<-A%*%x)
+```
+
+Checking if $Ax=y$
+```{r}
+(Ax==y)
+```
+$Ax$ is not equal to $y$. Although they are both (2x1) matrices, the entries in row 2 are different. Matrices are only considered to be equal if they are of the same dimension and all corresponding entries are equal.
+
+# Section 5
+Solve the systems of equations below using R matrix coding, or explain why we cannot find a unique solution.
+
+$4x_1$ - $14x_2$ - $12x_3$ + $2x_4$ +$6x_5$ = 5
+
+$11x_1$ - $120x_2$ + $8x_3$ - $2x_4$ + $23x_5$=0
+
+$-9x_1$ + $2x_2$ + $x_3$ + $4x_4$=0
+
+$17x_1$ + $14x_2$ + $41x_3$ - $21x_4$ - $13x_5$ = 1
+
+$18x_1$ + $x_4$ =3
+
+**Response:**
+
+We write the coefficient matrix $A$ and the vector $b$ then solve as follows:
+
+```{r}
+# Coefficient matrix A
+(A <- matrix(c(4,  -14, -12,  2,  6,  11, -120,   8, -2, 23,  -9,   2,   1,  4,  0,   17,  14,  41, -21,-13,   18,   0,   0,  1,  0), nrow = 5, byrow = TRUE))
+
+# vector b
+(b <- c(5, 0, 0, 1, 3))
+
+# Solve Ax = b
+(x <- solve(A, b))
+```
+
+The system has a unique solution, given by the vector:
+
+To check that the matrix has a solution in R, we calculate the determinant as follows
+```{r}
+(A <- matrix(c(4,  -14, -12,  2,  6, 11, -120,   8, -2, 23,   -9,   2,   1,  4,  0,   17,  14,  41, -21,-13, 18,   0,   0,  1,  0
+), nrow = 5, byrow = TRUE))
+
+# Compute determinant
+(detA <- det(A))
+```
+
+$det (A)$ = -348398, different from 0 so the matrix has a unique solution.
+
+# Section 6
+
+A researcher interested in predicting blood pressure from age and smoking status observes 10 patients in their clinic to have blood pressures of $139, 126, 138, 126.5, 132, 138, 139, 141, 133, 143$. Each patient’s age is recorded to be $25, 20, 35, 31, 45, 42, 55, 44, 65, 71$. Each patient’s smoking status is recorded to be $smoker, nonsmoker, smoker, nonsmoker, nonsmoker, smoker, smoker, smoker, nonsmoker, smoker$.
+
+a) Find the model matrix associated with a linear regression equation of
+
+$y$ = $\beta_0$ + $\beta_1$$x_1$ + $\beta_2$$x_2$ + $e$ where $x_1$ is age and $x_2$ is an indicator of smoking status (1 = smoker, 0 = nonsmoker).
+
+Solution:
+
+Here, the design row is $x^T$ = [1 $x_1$ $x_2$] indicating [Intercept age smoking]
+
+With the patients in the order given and coding smoker=1 and nonsmoker=0, the model matrix $X$ is:
+
+```{r}
+(X<-matrix(c(1, 1, 1, 1, 1, 1, 1, 1, 1, 1,25,20,35,31,45,42,55,44,65,71,1,0,1,0,0,1,1,1,0,1 ), nrow=10, byrow=FALSE))
+```
+
+**b) Calculate the matrix $x^T$$x$ and find the ordinary least squares estimator of $\beta$ by solving the normal equations**
+
+**Solution:**
+
+The model
+
+$y$ = $\beta_0$ + $\beta_1$ $age$ + $\beta_2$ $smoker$ + $\epsilon$
+
+```{r}
+(X<-matrix(c(1, 1, 1, 1, 1, 1, 1, 1, 1, 1,25,20,35,31,45,42,55,44,65,71,1,0,1,0,0,1,1,1,0,1 ), nrow=10, byrow=FALSE))
+
+(y<-matrix(c(139,126,138,126.5,132,138,139,141,133,143), ncol=1))
+```
+
+Compute $X^T$ $X$ and $X^T$ $y$
+
+```{r}
+(X_T_X<-(t(X))%*%(X))
+```
+
+```{r}
+(X_T_Y<-(t(X))%*%(y))
+```
+
+Normal equation and OLS estimator:
+
+Solve ($X^TX$ )$\hat{\beta}$ = $X^Ty$
+
+$\hat{\beta}$= $(X^TX)^{-1}$ $X^Ty$ =
+```{r}
+(b_hat <- solve(t(X) %*% X) %*% (t(X) %*% y))
+```
+
+**c) Calculate the residual sum of squares by substituting $\hat{\beta}$ into the error sum of squares**
+
+```{r}
+y  <- c(139,126,138,126.5,132,138,139,141,133,143)
+age <- c(25,20,35,31,45,42,55,44,65,71)
+smoking  <- c(1,0,1,0,0,1,1,1,0,1)   # 1=smoker, 0=nonsmoker
+(X <- cbind(1, age, smoking))
+
+(beta_hat <- solve(t(X)%*%X, t(X)%*%y))
+(rss <- sum((y - X %*% beta_hat)^2))   
+```
+
